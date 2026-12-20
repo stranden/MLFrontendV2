@@ -72,17 +72,17 @@ const participantsWithNotes = computed(() => {
     let notes = { type: 'none' }
 
     if (remainingShooters.length === 1 && remainingShooters[0] === participant) {
-      //notes = { type: 'medal', medal: 'gold', rank: 1, text: 'GOLD' }
-      notes = { type: 'medal', medal: 'gold', rank: 1, text: 'GULD' }
+      notes = { type: 'medal', medal: 'gold', rank: 1, text: 'GOLD' }
+      //notes = { type: 'medal', medal: 'gold', rank: 1, text: 'GULD' }
     } else if (isEliminated) {
       if (participant.rank === 2) {
-        //notes = { type: 'medal', medal: 'silver', rank: 2, text: 'SILVER' }
-        notes = { type: 'medal', medal: 'silver', rank: 2, text: 'SØLV' }
+        notes = { type: 'medal', medal: 'silver', rank: 2, text: 'SILVER' }
+        //notes = { type: 'medal', medal: 'silver', rank: 2, text: 'SØLV' }
       } else if (participant.rank === 3) {
         notes = { type: 'medal', medal: 'bronze', rank: 3, text: 'BRONZE' }
       } else {
-        //notes = { type: 'medal', medal: 'place', rank: participant.rank, text: 'PLACE' }
-        notes = { type: 'medal', medal: 'place', rank: participant.rank, text: 'PLADS' }
+        notes = { type: 'medal', medal: 'place', rank: participant.rank, text: 'PLACE' }
+        //notes = { type: 'medal', medal: 'place', rank: participant.rank, text: 'PLADS' }
       }
     } else if (hasT) {
       notes = { type: 'shootoff', text: 'SHOOT OFF' }
@@ -110,12 +110,12 @@ const status = computed(() => {
   const maxMatchSize = Math.max(...fetchedData.value.map((p) => p.matchSize))
 
   if (highestMatchShotCount === maxMatchSize) {
-    //return `Final standings after ${highestMatchShotCount} shots`
-    return `Endelig stilling efter ${highestMatchShotCount} skud`
+    return `Final standings after ${highestMatchShotCount} shots`
+    //return `Endelig stilling efter ${highestMatchShotCount} skud`
   }
 
-  //return `Standing${highestMatchShotCount > 1 ? 's' : ''} after ${highestMatchShotCount} shot${highestMatchShotCount > 1 ? 's' : ''}`
-  return `Stilling efter ${highestMatchShotCount} skud`
+  return `Standing${highestMatchShotCount > 1 ? 's' : ''} after ${highestMatchShotCount} shot${highestMatchShotCount > 1 ? 's' : ''}`
+  //return `Stilling efter ${highestMatchShotCount} skud`
 })
 </script>
 
