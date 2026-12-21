@@ -1,9 +1,41 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useLiveData } from '@/composables/useLiveData.js'
 import * as utils from '@/utils'
 
 const { fetchedData } = useLiveData('fp')
+
+// CasparCG calls window.play() / window.stop() (CG PLAY / CG STOP).
+// Browser preview: ?preview plays in after load, ?preview=loop keeps toggling in/out.
+const visible = ref(false)
+let previewTimer = null
+
+onMounted(() => {
+  const preview = new URLSearchParams(window.location.search).get('preview')
+  if (preview !== null) {
+    setTimeout(() => {
+      visible.value = true
+    }, 500)
+    if (preview === 'loop') {
+      previewTimer = setInterval(() => {
+        visible.value = !visible.value
+      }, 3000)
+    }
+  }
+
+  window.play = () => {
+    visible.value = true
+  }
+  window.stop = () => {
+    visible.value = false
+  }
+})
+
+onUnmounted(() => {
+  clearInterval(previewTimer)
+  delete window.play
+  delete window.stop
+})
 
 function getSearchParams() {
   return new URLSearchParams(window.location.search)
@@ -112,11 +144,11 @@ const displayData = computed(() => {
 <template>
   <div class="h-full w-full flex justify-center items-end pb-[7.5vh]">
     <div class="w-[90vw] flex justify-center items-end">
-      <div v-if="displayData" class="flex items-stretch shadow-lg max-w-[48vw] min-w-[30vw]">
+      <div v-if="displayData" class="flex items-stretch drop-shadow-lg max-w-[48vw] min-w-[30vw]">
         <!-- RANK / LANE -->
         <div
-          class="bg-blue-900/75 flex items-center justify-center rounded-l-[1.2vmin] min-w-[4vw]"
-          :class="displayData.leftLabelClass"
+          class="bg-blue-900/75 flex items-center justify-center rounded-l-[1.2vmin] min-w-[4vw] reveal-left"
+          :class="[displayData.leftLabelClass, { 'is-hidden': !visible }]"
         >
           <span class="font-bold text-[2.7vmin] leading-none whitespace-nowrap">
             {{ displayData.leftLabel }}
@@ -124,7 +156,7 @@ const displayData = computed(() => {
         </div>
 
         <!-- MAIN CONTENT -->
-        <div class="flex flex-col min-w-0 flex-1">
+        <div class="flex flex-col min-w-0 flex-1 reveal-right" :class="{ 'is-hidden': !visible }">
           <!-- TOP ROW -->
           <div
             class="bg-blue-900/80 text-gray-200 flex items-center justify-between gap-[1vw] pr-[1vw] py-[0.7vh] rounded-tr-[1.2vmin] min-w-0"
@@ -164,3 +196,17 @@ const displayData = computed(() => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.reveal-left,
+.reveal-right {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 500ms ease-out;
+}
+.reveal-left.is-hidden {
+  clip-path: inset(0 0 0 100%);
+}
+.reveal-right.is-hidden {
+  clip-path: inset(0 100% 0 0);
+}
+</style>
